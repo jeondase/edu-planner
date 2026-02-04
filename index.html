@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교육사업 기획서 자동 분석 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-secondary {
+            background: #6c757d;
+            color: white;
+            margin: 5px;
+        }
+
+        .button-secondary:hover {
+            background: #5a6268;
+        }
+
+        .button-success {
+            background: #28a745;
+            color: white;
+            margin: 5px;
+        }
+
+        .button-success:hover {
+            background: #218838;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            margin: 20px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #28a745;
+            margin: 10px 0;
+            color: #155724;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #ffc107;
+            margin: 10px 0;
+            color: #856404;
+        }
+
+        .error-box {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #dc3545;
+            margin: 10px 0;
+            color: #721c24;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 10px;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-label {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .prompt-box {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin: 20px 0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .guide-section {
+            margin-bottom: 30px;
+        }
+
+        .guide-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .guide-section ul, .guide-section ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .tab {
+                font-size: 0.9rem;
+                padding: 15px 10px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .grid, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 교육사업 기획서 자동 분석 시스템</h1>
+            <p>AI 기반으로 교육 기획서를 체계적으로 검토하고 개선점을 제안합니다</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab(0)">📝 기획서 입력</button>
+            <button class="tab" onclick="showTab(1)">📊 분석 결과</button>
+            <button class="tab" onclick="showTab(2)">📖 사용 가이드</button>
+        </div>
+
+        <!-- 탭 1: 기획서 입력 -->
+        <div class="tab-content active" id="tab1">
+            <div class="button-group">
+                <button class="button button-success" onclick="loadSample()">📝 샘플 데이터 불러오기</button>
+                <button class="button button-secondary" onclick="resetForm()">🔄 전체 초기화</button>
+                <button class="button button-secondary" onclick="downloadJSON()">💾 JSON 저장</button>
+                <button class="button button-secondary" onclick="document.getElementById('jsonFile').click()">📂 JSON 불러오기</button>
+            </div>
+            <input type="file" id="jsonFile" accept=".json" style="display: none;" onchange="loadJSON(event)">
+
+            <form id="planForm">
+                <div class="section">
+                    <div class="section-title">🏢 사업/조직 맥락</div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>기관 유형 <span class="required">*</span></label>
+                            <input type="text" name="org_type" placeholder="예: 대학, 평생교육원, 기업 교육센터" required>
+                            <small>교육을 제공하는 기관의 유형을 입력하세요</small>
+                        </div>
+                        <div class="form-group">
+                            <label>교육 대상 <span class="required">*</span></label>
+                            <textarea name="target" placeholder="예: 전공 비전공 혼합 학생, 직장인, 취업준비생" required></textarea>
+                            <small>누구를 대상으로 하는 교육인지 구체적으로</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>현재 상황 <span class="required">*</span></label>
+                        <textarea name="context" placeholder="예: 이론 위주 수업으로 실무 성과가 부족함" required></textarea>
+                        <small>현재 교육 환경이나 상황을 설명하세요</small>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">❗ 문제 정의</div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>핵심 문제 <span class="required">*</span></label>
+                            <textarea name="problem" placeholder="예: 교육 성과를 외부에 설명하기 어려움" required></textarea>
+                            <small>해결하고자 하는 핵심 문제</small>
+                        </div>
+                        <div class="form-group">
+                            <label>기존 방식의 한계 <span class="required">*</span></label>
+                            <textarea name="limit" placeholder="예: 기존 강의식 수업은 결과물이 남지 않음" required></textarea>
+                            <small>기존 교육 방식의 문제점</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">🎯 사업 목표</div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>학습자 성과 <span class="required">*</span></label>
+                            <textarea name="learner_goal" placeholder="예: 3일 내 결과물 1개 완성 및 발표" required></textarea>
+                            <small>학습자가 얻게 될 구체적인 성과</small>
+                        </div>
+                        <div class="form-group">
+                            <label>조직 성과 <span class="required">*</span></label>
+                            <textarea name="org_goal" placeholder="예: 성과 중심 교육 사례 확보" required></textarea>
+                            <small>기관이 얻게 될 성과나 목표</small>
+                        </div>
+                        <div class="form-group">
+                            <label>성과 측정 방식 <span class="required">*</span></label>
+                            <textarea name="metric" placeholder="예: 완성 결과물 수, 발표 가능 여부" required></textarea>
+                            <small>어떻게 성과를 측정할 것인지</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">💡 기획 전략</div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>기획 기준 <span class="required">*</span></label>
+                            <textarea name="design_principle" placeholder="예: 단기·결과물 중심 설계" required></textarea>
+                            <small>교육을 설계할 때의 핵심 원칙</small>
+                        </div>
+                        <div class="form-group">
+                            <label>차별 요소 <span class="required">*</span></label>
+                            <textarea name="difference" placeholder="예: AI를 활용한 즉시 실행형 교육" required></textarea>
+                            <small>다른 교육과 차별화되는 요소</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>단기 집중형 설계 이유 <span class="required">*</span></label>
+                        <textarea name="why_short" placeholder="예: 짧은 기간에도 성과를 명확히 남기기 위함" required></textarea>
+                        <small>왜 단기 집중형으로 설계했는지</small>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">⚙️ 운영 조건</div>
+                    <div class="grid-4">
+                        <div class="form-group">
+                            <label>기간 <span class="required">*</span></label>
+                            <input type="text" name="duration" placeholder="예: 3일" required>
+                        </div>
+                        <div class="form-group">
+                            <label>인원 <span class="required">*</span></label>
+                            <input type="text" name="people" placeholder="예: 20명" required>
+                        </div>
+                        <div class="form-group">
+                            <label>예산/자원 <span class="required">*</span></label>
+                            <input type="text" name="budget" placeholder="예: 최소 예산" required>
+                        </div>
+                        <div class="form-group">
+                            <label>활용 도구 <span class="required">*</span></label>
+                            <input type="text" name="tools" placeholder="예: ChatGPT, 노코드 툴" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="button button-primary">🔍 기획서 분석 시작</button>
+            </form>
+        </div>
+
+        <!-- 탭 2: 분석 결과 -->
+        <div class="tab-content" id="tab2">
+            <div id="noResult" class="warning-box">
+                📝 '기획서 입력' 탭에서 정보를 입력하고 분석을 실행해주세요.
+            </div>
+            
+            <div id="resultContent" class="hidden">
+                <div class="section">
+                    <div class="section-title">📋 기획 요약</div>
+                    <div class="result-box" id="summary"></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">🔍 빠른 검토 결과</div>
+                    <div class="grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="metric">
+                            <div class="metric-value" id="score">0</div>
+                            <div class="metric-label">종합 점수</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="grade">-</div>
+                            <div class="metric-label">등급</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="issueCount">0</div>
+                            <div class="metric-label">개선사항</div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-box">
+                        <h3>💬 검토 의견</h3>
+                        <div id="issues"></div>
+                    </div>
+                    
+                    <div class="result-box" id="suggestionBox" class="hidden">
+                        <h3>💡 개선 제안</h3>
+                        <ol id="suggestions"></ol>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">📄 AI 분석용 프롬프트</div>
+                    <p>아래 프롬프트를 Claude나 ChatGPT에 복사해서 더 상세한 분석을 받을 수 있습니다.</p>
+                    <div class="prompt-box" id="promptText"></div>
+                    <div class="button-group">
+                        <button class="button button-success" onclick="copyPrompt()">📋 프롬프트 복사</button>
+                        <button class="button button-secondary" onclick="downloadPrompt()">💾 프롬프트 다운로드</button>
+                        <button class="button button-secondary" onclick="downloadReport()">📥 전체 리포트 다운로드</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭 3: 사용 가이드 -->
+        <div class="tab-content" id="tab3">
+            <div class="guide-section">
+                <h3>🎯 이 프로그램의 목적</h3>
+                <p>교육사업 기획서를 체계적으로 검토하고 개선점을 찾아주는 도구입니다.</p>
+            </div>
+
+            <div class="guide-section">
+                <h3>📝 사용 방법</h3>
+                <ol>
+                    <li><strong>1단계: 데이터 입력</strong> - 기획서 입력 탭에서 각 항목을 차례대로 입력하세요</li>
+                    <li><strong>2단계: 분석 실행</strong> - 모든 항목을 입력한 후 "기획서 분석 시작" 버튼을 클릭하세요</li>
+                    <li><strong>3단계: 결과 확인</strong> - 분석 결과 탭에서 종합 점수와 개선사항을 확인하세요</li>
+                </ol>
+            </div>
+
+            <div class="guide-section">
+                <h3>💡 점수 해석</h3>
+                <ul>
+                    <li><strong>80점 이상</strong>: 우수한 기획서입니다 ✅</li>
+                    <li><strong>60-79점</strong>: 기본은 갖췄으나 개선이 필요합니다 ⚠️</li>
+                    <li><strong>60점 미만</strong>: 주요 항목에 대한 재검토가 필요합니다 ❌</li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3>🔧 자주 나오는 이슈와 해결책</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>이슈</th>
+                            <th>해결책</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>기간이 너무 길다</td>
+                            <td>3-5일 단기 집중형으로 조정</td>
+                        </tr>
+                        <tr>
+                            <td>인원이 너무 많다</td>
+                            <td>조별 운영 계획 추가</td>
+                        </tr>
+                        <tr>
+                            <td>성과 측정이 모호하다</td>
+                            <td>정량 지표 + 정성 지표 명시</td>
+                        </tr>
+                        <tr>
+                            <td>차별성이 부족하다</td>
+                            <td>3가지 이상 구체적 차이점 제시</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="guide-section">
+                <h3>📞 팁</h3>
+                <ul>
+                    <li>처음 사용하시면 <strong>"샘플 데이터 불러오기"</strong> 버튼을 눌러보세요</li>
+                    <li>생성된 프롬프트를 Claude나 ChatGPT에 복사하면 더 상세한 분석을 받을 수 있습니다</li>
+                    <li>JSON 저장/불러오기 기능으로 여러 기획서를 관리할 수 있습니다</li>
+                    <li>데이터는 브라우저에만 저장되므로 중요한 내용은 JSON으로 저장하세요</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = {};
+        let analysisResult = null;
+
+        // 탭 전환
+        function showTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach((tab, i) => {
+                if (i === index) {
+                    tab.classList.add('active');
+                    contents[i].classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                    contents[i].classList.remove('active');
+                }
+            });
+        }
+
+        // 폼 제출
+        document.getElementById('planForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            currentData = {};
+            
+            for (let [key, value] of formData.entries()) {
+                currentData[key] = value;
+            }
+            
+            analyzeData();
+            showTab(1);
+        });
+
+        // 데이터 분석
+        function analyzeData() {
+            const analysis = quickFeedback(currentData);
+            analysisResult = analysis;
+            
+            document.getElementById('noResult').classList.add('hidden');
+            document.getElementById('resultContent').classList.remove('hidden');
+            
+            // 요약 정보
+            document.getElementById('summary').innerHTML = `
+                <p><strong>대상:</strong> ${currentData.target}</p>
+                <p><strong>기간:</strong> ${currentData.duration}</p>
+                <p><strong>인원:</strong> ${currentData.people}</p>
+                <p><strong>핵심 전략:</strong> ${currentData.difference}</p>
+                <p><strong>예상 성과:</strong> ${currentData.learner_goal}</p>
+            `;
+            
+            // 점수
+            document.getElementById('score').textContent = analysis.score;
+            
+            // 등급
+            let grade = '❌ 개선 필요';
+            if (analysis.score >= 80) grade = '✅ 우수';
+            else if (analysis.score >= 60) grade = '⚠️ 보통';
+            document.getElementById('grade').innerHTML = grade;
+            
+            // 이슈 수
+            const issueCount = analysis.issues.filter(i => i.includes('⚠️') || i.includes('❌')).length;
+            document.getElementById('issueCount').textContent = issueCount;
+            
+            // 검토 의견
+            let issuesHTML = '';
+            analysis.issues.forEach(issue => {
+                if (issue.includes('✅')) {
+                    issuesHTML += `<div class="success-box">${issue}</div>`;
+                } else if (issue.includes('⚠️') || issue.includes('ℹ️')) {
+                    issuesHTML += `<div class="warning-box">${issue}</div>`;
+                } else {
+                    issuesHTML += `<p>${issue}</p>`;
+                }
+            });
+            document.getElementById('issues').innerHTML = issuesHTML;
+            
+            // 개선 제안
+            if (analysis.suggestions.length > 0) {
+                document.getElementById('suggestionBox').classList.remove('hidden');
+                let suggestionsHTML = '';
+                analysis.suggestions.forEach(s => {
+                    suggestionsHTML += `<li>${s}</li>`;
+                });
+                document.getElementById('suggestions').innerHTML = suggestionsHTML;
+            } else {
+                document.getElementById('suggestionBox').classList.add('hidden');
+            }
+            
+            // 프롬프트 생성
+            const prompt = buildPrompt(currentData);
+            document.getElementById('promptText').textContent = prompt;
+        }
+
+        // 빠른 피드백 분석
+        function quickFeedback(data) {
+            let issues = [];
+            let suggestions = [];
+            let score = 100;
+            
+            // 기간 체크
+            if (data.duration.includes('일')) {
+                const days = parseInt(data.duration.match(/\d+/)?.[0] || '0');
+                if (days > 5) {
+                    issues.push('⚠️ 단기 집중형 교육은 보통 3-5일이 적절합니다');
+                    suggestions.push('5일 이내로 축소하거나 모듈화 고려');
+                    score -= 10;
+                } else if (days < 2) {
+                    issues.push('⚠️ 2일 미만은 성과 창출이 어려울 수 있습니다');
+                    suggestions.push('최소 2-3일 확보 권장');
+                    score -= 5;
+                }
+            }
+            
+            // 인원 체크
+            if (data.people.includes('명')) {
+                const people = parseInt(data.people.match(/\d+/)?.[0] || '0');
+                if (people > 30) {
+                    issues.push('⚠️ 30명 이상은 조별 운영이나 보조 강사가 필요합니다');
+                    suggestions.push('조편성 계획 또는 보조 인력 확보');
+                    score -= 10;
+                } else if (people < 10) {
+                    issues.push('ℹ️ 소규모 인원은 집중도가 높지만 비용 효율성 검토 필요');
+                }
+            }
+            
+            // 성과 측정 체크
+            if (!data.metric || data.metric === '미정' || data.metric.length < 10) {
+                issues.push('⚠️ 구체적인 성과 측정 방식이 필요합니다');
+                suggestions.push('정량 지표(완성률, 만족도 등) + 정성 지표(피드백) 조합');
+                score -= 15;
+            }
+            
+            // 차별성 체크
+            if (data.difference.length < 20) {
+                issues.push('⚠️ 차별 요소가 구체적이지 않습니다');
+                suggestions.push('타 교육과의 명확한 차이점 3가지 이상 제시');
+                score -= 10;
+            }
+            
+            // AI 도구 체크
+            if (data.tools.includes('AI') || data.tools.includes('ChatGPT') || data.tools.includes('Claude')) {
+                issues.push('✅ AI 도구 활용은 좋은 전략입니다');
+                score += 5;
+            }
+            
+            // 예산 체크
+            if (data.budget.includes('최소') || data.budget.includes('없음')) {
+                issues.push('ℹ️ 최소 예산으로도 운영 가능한 구체적 방안 제시 필요');
+                suggestions.push('무료 도구 활용, 내부 자원 활용 등 명시');
+            }
+            
+            if (issues.length === 0) {
+                issues.push('✅ 기본 구조가 잘 갖춰져 있습니다!');
+            }
+            
+            return {
+                score: Math.max(0, Math.min(100, score)),
+                issues: issues,
+                suggestions: suggestions
+            };
+        }
+
+        // 프롬프트 생성
+        function buildPrompt(data) {
+            return `너는 교육 지원사업 심사위원이자 교육 기획 컨설턴트 역할로 답변해줘.
+
+아래 기획이
+1) 왜 필요한지
+2) 왜 이 방식이어야 하는지  
+3) 어떤 성과를 남기는지
+가 명확히 드러나도록 분석하고 정리해줘.
+
+[사업/조직 맥락]
+- 기관 유형: ${data.org_type}
+- 대상: ${data.target}
+- 현재 상황: ${data.context}
+
+[문제 정의]
+- 핵심 문제: ${data.problem}
+- 기존 방식의 한계: ${data.limit}
+
+[사업 목표]
+- 학습자 성과: ${data.learner_goal}
+- 조직 성과: ${data.org_goal}
+- 성과 측정 방식: ${data.metric}
+
+[기획 전략]
+- 기획 기준: ${data.design_principle}
+- 차별 요소: ${data.difference}
+- 단기 집중형 설계 이유: ${data.why_short}
+
+[운영 조건]
+- 기간: ${data.duration}
+- 인원: ${data.people}
+- 예산/자원: ${data.budget}
+- 활용 도구(AI 포함): ${data.tools}
+
+[요청 출력 형식]
+1. 사업 필요성 (심사위원 관점)
+2. 교육 기획 논리 구조
+3. 성과 지표 표
+4. 심사 통과용 핵심 요약 문장 1줄`;
+        }
+
+        // 샘플 데이터 로드
+        function loadSample() {
+            const sampleData = {
+                org_type: "대학 취창업지원센터",
+                target: "전공 비전공 혼합 학생 20명",
+                context: "이론 위주 수업으로 실무 성과가 부족하고, 학생들의 결과물이 포트폴리오로 활용되지 못함",
+                problem: "교육 성과를 외부(기업, 학부모)에 설명하기 어려우며, 취업 연계가 약함",
+                limit: "기존 강의식 수업은 결과물이 남지 않고, 장기 프로젝트는 완성도가 낮음",
+                learner_goal: "3일 내 웹/앱 프로토타입 1개 완성 및 발표, 포트폴리오 등록",
+                org_goal: "성과 중심 교육 사례 확보, 취업률 제고, 대외 홍보 자료 확보",
+                metric: "완성 결과물 수, 발표 완료율, 포트폴리오 등록률, 만족도 조사(5점 척도)",
+                design_principle: "단기 집중 · 결과물 중심 · 즉시 실행형 설계",
+                difference: "AI 도구를 활용한 즉시 프로토타이핑, 노코드 접근으로 비전공자도 참여 가능",
+                why_short: "짧은 기간에도 명확한 성과를 남겨 학습 동기 유지 및 확산 효과 극대화",
+                duration: "3일 (집중 워크숍)",
+                people: "20명 (조별 4-5명)",
+                budget: "최소 예산 (무료 AI 도구 활용)",
+                tools: "ChatGPT, Claude, Bolt.new, V0, Cursor"
+            };
+            
+            const form = document.getElementById('planForm');
+            for (let key in sampleData) {
+                const input = form.querySelector(`[name="${key}"]`);
+                if (input) input.value = sampleData[key];
+            }
+            
+            alert('✅ 샘플 데이터가 로드되었습니다!');
+        }
+
+        // 폼 초기화
+        function resetForm() {
+            if (confirm('모든 입력 내용이 삭제됩니다. 계속하시겠습니까?')) {
+                document.getElementById('planForm').reset();
+                currentData = {};
+                analysisResult = null;
+                document.getElementById('noResult').classList.remove('hidden');
+                document.getElementById('resultContent').classList.add('hidden');
+                alert('✅ 초기화되었습니다!');
+            }
+        }
+
+        // JSON 다운로드
+        function downloadJSON() {
+            const form = document.getElementById('planForm');
+            const formData = new FormData(form);
+            const data = {};
+            
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            a.href = url;
+            a.download = `교육기획_${timestamp}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // JSON 불러오기
+        function loadJSON(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        const form = document.getElementById('planForm');
+                        
+                        for (let key in data) {
+                            const input = form.querySelector(`[name="${key}"]`);
+                            if (input) input.value = data[key];
+                        }
+                        
+                        alert('✅ 데이터를 불러왔습니다!');
+                    } catch (error) {
+                        alert('❌ 파일 로드 실패: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // 프롬프트 복사
+        function copyPrompt() {
+            const promptText = document.getElementById('promptText').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                alert('✅ 프롬프트가 클립보드에 복사되었습니다!');
+            });
+        }
+
+        // 프롬프트 다운로드
+        function downloadPrompt() {
+            const promptText = document.getElementById('promptText').textContent;
+            const blob = new Blob([promptText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            a.href = url;
+            a.download = `분석프롬프트_${timestamp}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 전체 리포트 다운로드
+        function downloadReport() {
+            const timestamp = new Date().toLocaleString('ko-KR');
+            const promptText = document.getElementById('promptText').textContent;
+            
+            let report = `========================================
+교육사업 기획서 분석 리포트
+========================================
+생성일시: ${timestamp}
+
+========================================
+기획 요약
+========================================
+대상: ${currentData.target}
+기간: ${currentData.duration}
+인원: ${currentData.people}
+핵심 전략: ${currentData.difference}
+예상 성과: ${currentData.learner_goal}
+
+========================================
+검토 결과
+========================================
+종합 점수: ${analysisResult.score}점
+
+[검토 의견]
+${analysisResult.issues.join('\n')}
+
+[개선 제안]
+${analysisResult.suggestions.map((s, i) => `${i+1}. ${s}`).join('\n')}
+
+========================================
+분석용 프롬프트
+========================================
+${promptText}
+
+========================================
+입력 데이터 (JSON)
+========================================
+${JSON.stringify(currentData, null, 2)}
+`;
+            
+            const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const fileTimestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            a.href = url;
+            a.download = `교육기획_분석리포트_${fileTimestamp}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
